@@ -1,102 +1,78 @@
-# test-ui
+# @subbu/ui
 
-A React UI library built with TypeScript and Storybook for learning.
+A React-based design system component library for building consistent product interfaces.
 
 ## Features
 
-- ⚛️ Built with React 18
-- 📘 TypeScript support
-- 📚 Storybook integration
-- 🎨 Component library foundation
-- 📦 Ready to publish
+- ⚛️ React 18 compatible
+- 📘 TypeScript-first API
+- 🎨 Reusable design system components
+- 📦 Scalable package structure for adoption
+- 🌳 Tree-shake friendly ESM build
+- 📚 Storybook examples for component exploration
 
-## Getting Started
+## Installation
 
-### Installation
+```bash
+npm install @subbu/ui
+# or
+pnpm add @subbu/ui
+# or
+yarn add @subbu/ui
+```
+
+## Usage
+
+```tsx
+import { Button, TextLink } from '@subbu/ui';
+
+export function Example() {
+  return (
+    <>
+      <Button label="Get started" variant="primary" />
+      <TextLink label="Learn more" href="https://example.com" target="_blank" />
+    </>
+  );
+}
+```
+
+## Development
+
+Install dependencies:
 
 ```bash
 npm install
-# or
-yarn install
 ```
 
-### Development
-
-Run the development server with TypeScript watch mode:
-
-```bash
-npm run dev
-```
-
-### Storybook
-
-View components in isolation with Storybook:
+Start Storybook:
 
 ```bash
 npm run storybook
 ```
 
-Then open [http://localhost:6006](http://localhost:6006) in your browser.
-
-### Build
-
-Build the library for production:
+Build the library:
 
 ```bash
 npm run build
 ```
 
-Build Storybook for deployment:
+## Scripts
 
-```bash
-npm run build-storybook
-```
-
-## Available Scripts
-
-- `npm run storybook` - Start Storybook dev server
-- `npm run build-storybook` - Build static Storybook
-- `npm run build` - Build library
-- `npm run dev` - Watch TypeScript compilation
-- `npm run lint` - Run ESLint
-- `npm run type-check` - Type check without emitting
-
-## Project Structure
-
-```
-src/
-├── components/
-│   ├── Button/
-│   │   ├── Button.tsx       # Component implementation
-│   │   ├── Button.css       # Component styles
-│   │   ├── Button.stories.tsx # Storybook stories
-│   │   └── index.ts         # Component exports
-│   └── ...
-└── index.ts                 # Library entry point
-
-.storybook/
-├── main.ts                  # Storybook configuration
-└── preview.ts               # Storybook preview settings
-
-dist/                        # Build output
-```
-
-## Creating New Components
-
-1. Create a new directory under `src/components/`
-2. Add the component file (e.g., `MyComponent.tsx`)
-3. Add styles (e.g., `MyComponent.css`)
-4. Create stories file (e.g., `MyComponent.stories.tsx`)
-5. Create `index.ts` for exports
-6. Export from `src/index.ts`
+- `npm run storybook` - Start the Storybook dev server
+- `npm run build-storybook` - Build Storybook for deployment
+- `npm run build` - Compile and bundle the component library
+- `npm run lint` - Lint source files
+- `npm run type-check` - Run TypeScript type-checking
 
 ## Publishing
 
-To publish to npm:
-
-1. Update version in `package.json`
+1. Update the version in `package.json`
 2. Run `npm run build`
-3. Run `npm publish`
+3. Publish with:
+
+```bash
+npm publish --access public
+```
 
 ## License
 

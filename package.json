@@ -1,17 +1,32 @@
 {
-  "name": "test-ui",
+  "name": "@subbu/ui-components",
   "version": "0.1.0",
-  "description": "React UI library with TypeScript and Storybook",
-  "main": "dist/index.js",
-  "module": "dist/index.es.js",
-  "types": "dist/index.d.ts",
+  "description": "Design system component library for React applications",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "prepublishOnly": "bun run build",
   "scripts": {
     "storybook": "storybook dev -p 9001",
     "build-storybook": "storybook build",
-    "build": "tsc && rollup -c",
+    "build": "rm -rf dist && tsc --emitDeclarationOnly && rollup -c && node scripts/write-dist-package.mjs",
+    "publish": "bun scripts/publish.ts",
     "dev": "storybook dev -p 9001",
     "lint": "eslint src/**/*.{ts,tsx}",
     "type-check": "tsc --noEmit"
@@ -21,14 +36,13 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@babel/preset-typescript": "^7.29.7",
     "@storybook/addon-essentials": "^7.6.4",
     "@storybook/addon-interactions": "^7.6.4",
     "@storybook/addon-links": "^7.6.4",
     "@storybook/blocks": "^7.6.4",
     "@storybook/react": "^7.6.4",
     "@storybook/react-webpack5": "^7.6.4",
-    "storybook": "^7.6.4",
-    "@babel/preset-typescript": "^7.29.7",
     "@types/node": "^20.10.0",
     "@types/react": "^18.2.37",
     "@types/react-dom": "^18.2.15",
@@ -37,9 +51,14 @@
     "eslint": "^8.54.0",
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-hooks": "^4.6.0",
+    "postcss": "^8.4.49",
     "rollup": "^4.5.0",
     "rollup-plugin-dts": "^6.1.0",
     "rollup-plugin-esbuild": "^6.1.0",
+    "rollup-plugin-postcss": "^4.0.2",
+    "sass": "^1.102.0",
+    "sass-loader": "^17.0.0",
+    "storybook": "^7.6.4",
     "typescript": "^5.3.2"
   },
   "peerDependencies": {

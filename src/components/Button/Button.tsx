@@ -1,5 +1,5 @@
 import React from 'react';
-import './Button.css';
+import styles from './Button.module.scss';
 
 export interface ButtonProps {
   /**
@@ -24,6 +24,18 @@ export interface ButtonProps {
   onClick?: () => void;
 }
 
+const variantClassMap = {
+  primary: styles.buttonPrimary,
+  secondary: styles.buttonSecondary,
+  danger: styles.buttonDanger,
+};
+
+const sizeClassMap = {
+  small: styles.buttonSmall,
+  medium: styles.buttonMedium,
+  large: styles.buttonLarge,
+};
+
 /**
  * A customizable button component
  */
@@ -38,10 +50,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const classes = [
+      styles.button,
+      variantClassMap[variant],
+      sizeClassMap[size],
+      disabled ? styles.buttonDisabled : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
     return (
       <button
         ref={ref}
-        className={`button button--${variant} button--${size}`}
+        className={classes}
         disabled={disabled}
         onClick={onClick}
       >

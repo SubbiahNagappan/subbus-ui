@@ -1,0 +1,17 @@
+.link {
+  color: #2563eb;
+  text-decoration: underline;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.linkDisabled {
+  color: #9ca3af;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.linkNoUnderline {
+  text-decoration: none;
+}

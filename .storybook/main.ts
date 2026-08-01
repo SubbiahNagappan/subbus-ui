@@ -21,6 +21,40 @@ const config: StorybookConfig = {
     ];
     return config;
   },
+  webpackFinal: async (config) => {
+    config.module = config.module || {};
+    config.module.rules = [
+      ...(config.module.rules || []),
+      {
+        test: /\.module\.scss$/,
+        use: [
+          'style-loader',
+          {
+            loader: 'css-loader',
+            options: {
+              modules: {
+                localIdentName: '[local]__[hash:base64:5]',
+              },
+              sourceMap: true,
+            },
+          },
+          {
+            loader: 'sass-loader',
+            options: {
+              sourceMap: true,
+            },
+          },
+        ],
+      },
+      {
+        test: /\.scss$/,
+        exclude: /\.module\.scss$/,
+        use: ['style-loader', 'css-loader', 'sass-loader'],
+      },
+    ];
+
+    return config;
+  },
 };
 
 export default config;
