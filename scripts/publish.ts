@@ -52,6 +52,13 @@ function isValidBump(value: string): value is VersionBump {
   return (VALID_BUMPS as readonly string[]).includes(value);
 }
 
+function hasNpmToken(): boolean {
+  // Token-based auth (granular access token w/ 2FA bypass) — set via
+  // NPM_TOKEN env var, consumed by an .npmrc containing:
+  //   //registry.npmjs.org/:_authToken=${NPM_TOKEN}
+  return Boolean(process.env.NPM_TOKEN && process.env.NPM_TOKEN.trim().length > 0);
+}
+
 async function main(): Promise<void> {
   const versionArg = process.argv[2] || 'patch';
   if (!isValidBump(versionArg)) {
@@ -88,11 +95,19 @@ async function main(): Promise<void> {
   }
 
   // 4. Check npm auth (kept as npm — bun has no equivalent whoami check)
-  try {
-    const whoami = runCapture('npm whoami');
-    console.log(`\n👤 Publishing as: ${whoami}`);
-  } catch {
-    fail('Not logged in to npm. Run `npm login` first.');
+  const usingToken = hasNpmToken();
+  if (usingToken) {
+    console.log('\n🔑 Using NPM_TOKEN from environment (2FA-bypass token auth).');
+  } else {
+    try {
+      const whoami = runCapture('npm whoami');
+      console.log(`\n👤 Publishing as: ${whoami}`);
+    } catch {
+      fail(
+        'Not logged in to npm and no NPM_TOKEN set. Run `npm login`, or set NPM_TOKEN ' +
+          'to a granular access token with 2FA bypass enabled.'
+      );
+    }
   }
 
   // 5. Install deps + build via bun
@@ -124,9 +139,18 @@ async function main(): Promise<void> {
   // 9. Bump version (kept as npm version — creates git commit + tag, bun has no equivalent)
   run(`npm version ${versionArg}`);
 
-  // 10. Publish via bun
+  // 10. Publish (kept as npm publish — bun publish's 2FA/token handling is
+  // less mature, and this is exactly the step that error came from)
   const access = pkg.name.startsWith('@') ? '--access public' : '';
-  run(`bun publish ${access}`.trim());
+  let otpFlag = '';
+  if (!usingToken) {
+    const otp = await ask('\n🔐 Enter your npm OTP (2FA code): ');
+    if (!otp) {
+      fail('OTP is required to publish without a bypass token.');
+    }
+    otpFlag = `--otp=${otp}`;
+  }
+  run(`npm publish ${access} ${otpFlag}`.trim());
 
   // 11. Push git commit + tag
   try {
