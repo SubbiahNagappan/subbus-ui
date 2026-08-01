@@ -6,6 +6,9 @@ import fs from 'fs';
 
 const ROOT = path.resolve(__dirname, '..');
 const pkgPath = path.join(ROOT, 'package.json');
+const pkg: PackageJson = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+const PUBLISH_DIR = path.join(ROOT, 'dist', ...pkg.name.split('/'));
+const PUBLISH_PKG_PATH = path.join(PUBLISH_DIR, 'package.json');
 
 interface PackageJson {
   name: string;
@@ -67,7 +70,6 @@ async function main(): Promise<void> {
 
   // 1. Check package.json exists
   if (!fs.existsSync(pkgPath)) fail('package.json not found.');
-  const pkg: PackageJson = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 
   // 2. Check git working directory is clean
   let gitStatus = '';
@@ -123,9 +125,13 @@ async function main(): Promise<void> {
     fail('dist/ is missing or empty after build.');
   }
 
+  if (!fs.existsSync(PUBLISH_DIR) || !fs.existsSync(PUBLISH_PKG_PATH)) {
+    fail(`Generated package folder not found at ${path.relative(ROOT, PUBLISH_DIR)}. Run the build first.`);
+  }
+
   // 7. Show what will actually be published (kept as npm pack — bun has no dry-run equivalent)
   console.log('\n🔍 Files that will be published:');
-  run('npm pack --dry-run');
+  run(`cd "${PUBLISH_DIR}" && npm pack --dry-run`);
 
   // 8. Confirm
   const confirm = await ask(
@@ -136,11 +142,10 @@ async function main(): Promise<void> {
     process.exit(0);
   }
 
-  // 9. Bump version (kept as npm version — creates git commit + tag, bun has no equivalent)
-  run(`npm version ${versionArg}`);
+  // 9. Bump version on the generated package itself, not the repo root.
+  run(`cd "${PUBLISH_DIR}" && npm version ${versionArg}`);
 
-  // 10. Publish (kept as npm publish — bun publish's 2FA/token handling is
-  // less mature, and this is exactly the step that error came from)
+  // 10. Publish the generated package folder, not the root project.
   const access = pkg.name.startsWith('@') ? '--access public' : '';
   let otpFlag = '';
   if (!usingToken) {
@@ -150,7 +155,7 @@ async function main(): Promise<void> {
     }
     otpFlag = `--otp=${otp}`;
   }
-  run(`npm publish ${access} ${otpFlag}`.trim());
+  run(`cd "${PUBLISH_DIR}" && npm publish ${access} ${otpFlag}`.trim());
 
   // 11. Push git commit + tag
   try {
@@ -160,7 +165,7 @@ async function main(): Promise<void> {
     console.warn('⚠️  Publish succeeded, but git push failed — push manually.');
   }
 
-  const finalPkg: PackageJson = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  const finalPkg: PackageJson = JSON.parse(fs.readFileSync(PUBLISH_PKG_PATH, 'utf8'));
   console.log(`\n✅ Published ${finalPkg.name}@${finalPkg.version}`);
 }
 

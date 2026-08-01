@@ -3,13 +3,15 @@ import { join } from 'node:path';
 
 const root = process.cwd();
 const distRoot = join(root, 'dist');
-const packageDir = join(distRoot, '@subbu', 'ui-components');
 const pkgPath = join(root, 'package.json');
+const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+const packageDirSegments = pkg.name.split('/');
+const packageDirName = packageDirSegments.at(-1) ?? pkg.name;
+const packageDir = join(distRoot, ...packageDirSegments);
 
 rmSync(packageDir, { recursive: true, force: true });
 mkdirSync(packageDir, { recursive: true });
 
-const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
 const { name, version, description, type, sideEffects, publishConfig } = pkg;
 
 const packageJson = {
@@ -63,7 +65,7 @@ const keepComponentDirs = new Set(['Button', 'TextLink']);
 const distEntries = readdirSync(distRoot, { withFileTypes: true });
 
 for (const entry of distEntries) {
-  if (entry.name === '@subbu') continue;
+  if (entry.name === packageDirName) continue;
 
   const source = join(distRoot, entry.name);
   const target = join(packageDir, entry.name);
@@ -79,7 +81,7 @@ for (const entry of distEntries) {
 }
 
 for (const entry of distEntries) {
-  if (entry.name === '@subbu') continue;
+  if (entry.name === packageDirName) continue;
   const source = join(distRoot, entry.name);
   if (keepRootFiles.has(entry.name) || keepComponentDirs.has(entry.name)) {
     rmSync(source, { recursive: true, force: true });

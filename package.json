@@ -3,6 +3,7 @@
   "version": "0.1.9",
   "description": "Design system component library for React applications",
   "type": "module",
+  "private": true,
   "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
