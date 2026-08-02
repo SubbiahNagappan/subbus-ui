@@ -1,4 +1,4 @@
-# @subbu/ui
+# subbus-ui
 
 A React-based design system component library for building consistent product interfaces.
 
@@ -14,17 +14,18 @@ A React-based design system component library for building consistent product in
 ## Installation
 
 ```bash
-npm install @subbu/ui
+npm install subbus-ui
 # or
-pnpm add @subbu/ui
+pnpm add subbus-ui
 # or
-yarn add @subbu/ui
+yarn add subbus-ui
 ```
 
 ## Usage
 
 ```tsx
-import { Button, TextLink } from '@subbu/ui';
+import { Button, TextLink } from 'subbus-ui';
+import 'subbus-ui/index.css';
 
 export function Example() {
   return (
