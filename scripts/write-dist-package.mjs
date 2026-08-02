@@ -1,35 +1,53 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { getComponentNames } from './component-list.mjs';
 
 const root = process.cwd();
 const distRoot = join(root, 'dist');
 const pkgPath = join(root, 'package.json');
 const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
 const packageDirSegments = pkg.name.split('/');
-const packageDirName = packageDirSegments.at(-1) ?? pkg.name;
 const packageDir = join(distRoot, ...packageDirSegments);
 
 rmSync(packageDir, { recursive: true, force: true });
 mkdirSync(packageDir, { recursive: true });
 
-const { name, version, description, type, sideEffects, publishConfig } = pkg;
+const componentNames = getComponentNames(join(root, 'src', 'components'));
+const { name, version, description, type, publishConfig } = pkg;
+
+const componentExports = Object.fromEntries(
+  componentNames.flatMap((componentName) => [
+    [
+      `./${componentName}`,
+      {
+        types: `./${componentName}/index.d.ts`,
+        import: `./${componentName}/esm/index.js`,
+        require: `./${componentName}/cjs/index.cjs`,
+        default: `./${componentName}/esm/index.js`
+      }
+    ],
+    [`./${componentName}.css`, `./${componentName}/esm/index.css`]
+  ])
+);
 
 const packageJson = {
   name,
   version,
   description,
   type,
-  sideEffects,
-  main: './index.cjs',
-  module: './index.js',
+  sideEffects: ['**/*.css'],
+  main: './cjs/index.cjs',
+  module: './esm/index.js',
   types: './index.d.ts',
   exports: {
     '.': {
       types: './index.d.ts',
-      import: './index.js',
-      require: './index.cjs',
-      default: './index.js'
-    }
+      import: './esm/index.js',
+      require: './cjs/index.cjs',
+      default: './esm/index.js'
+    },
+    './index.css': './esm/index.css',
+    ...componentExports
   },
   publishConfig,
   peerDependencies: {
@@ -40,50 +58,33 @@ const packageJson = {
 
 writeFileSync(join(packageDir, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
 
-const componentSourceDir = join(distRoot, 'components');
-if (existsSync(componentSourceDir)) {
-  for (const componentName of ['Button', 'TextLink']) {
-    const sourceDir = join(componentSourceDir, componentName);
-    const targetDir = join(packageDir, componentName);
-
-    if (!existsSync(sourceDir)) continue;
-
-    mkdirSync(targetDir, { recursive: true });
-
-    for (const fileName of readdirSync(sourceDir)) {
-      const sourceFile = join(sourceDir, fileName);
-      const targetFile = join(targetDir, fileName);
-      cpSync(sourceFile, targetFile);
-    }
-  }
-
-  rmSync(componentSourceDir, { recursive: true, force: true });
+// Root entry: esm/cjs bundles plus the bundled, self-contained type declaration.
+cpSync(join(distRoot, 'esm'), join(packageDir, 'esm'), { recursive: true });
+cpSync(join(distRoot, 'cjs'), join(packageDir, 'cjs'), { recursive: true });
+cpSync(join(distRoot, 'index.d.ts'), join(packageDir, 'index.d.ts'));
+if (existsSync(join(distRoot, 'index.d.ts.map'))) {
+  cpSync(join(distRoot, 'index.d.ts.map'), join(packageDir, 'index.d.ts.map'));
 }
 
-const keepRootFiles = new Set(['index.js', 'index.cjs', 'index.js.map', 'index.cjs.map', 'index.d.ts', 'index.d.ts.map']);
-const keepComponentDirs = new Set(['Button', 'TextLink']);
-const distEntries = readdirSync(distRoot, { withFileTypes: true });
+// Per-component: esm/cjs bundles plus raw declaration files, all nested under the component's own folder.
+const componentDeclDir = join(distRoot, 'components');
 
-for (const entry of distEntries) {
-  if (entry.name === packageDirName) continue;
+for (const componentName of componentNames) {
+  const componentDir = join(packageDir, componentName);
+  mkdirSync(componentDir, { recursive: true });
 
-  const source = join(distRoot, entry.name);
-  const target = join(packageDir, entry.name);
+  cpSync(join(distRoot, componentName, 'esm'), join(componentDir, 'esm'), { recursive: true });
+  cpSync(join(distRoot, componentName, 'cjs'), join(componentDir, 'cjs'), { recursive: true });
 
-  if (keepRootFiles.has(entry.name) || keepComponentDirs.has(entry.name)) {
-    if (existsSync(source)) {
-      cpSync(source, target, { recursive: true });
-    }
-    continue;
-  }
-
-  rmSync(source, { recursive: true, force: true });
-}
-
-for (const entry of distEntries) {
-  if (entry.name === packageDirName) continue;
-  const source = join(distRoot, entry.name);
-  if (keepRootFiles.has(entry.name) || keepComponentDirs.has(entry.name)) {
-    rmSync(source, { recursive: true, force: true });
+  const declSourceDir = join(componentDeclDir, componentName);
+  if (existsSync(declSourceDir)) {
+    cpSync(declSourceDir, componentDir, { recursive: true });
   }
 }
+
+// Keep the dist root clean: only the packaged output directory remains.
+for (const entry of readdirSync(distRoot, { withFileTypes: true })) {
+  if (entry.name === packageDirSegments[0]) continue;
+  rmSync(join(distRoot, entry.name), { recursive: true, force: true });
+}
+

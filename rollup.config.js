@@ -4,57 +4,78 @@ import postcss from 'rollup-plugin-postcss';
 
 const external = ['react', 'react-dom', 'react/jsx-runtime'];
 
-const config = [
-  {
-    input: {
-      index: 'src/index.ts',
-      Button: 'src/components/Button/index.ts',
-      TextLink: 'src/components/TextLink/index.ts'
-    },
+const entries = {
+  index: 'src/index.ts',
+  Button: 'src/components/Button/index.ts',
+  TextLink: 'src/components/TextLink/index.ts'
+};
+
+const componentNames = Object.keys(entries).filter((name) => name !== 'index');
+
+// Matches a component source id (e.g. './components/Button' or its resolved
+// absolute path) and returns the component name, or null if it isn't one.
+const componentNameFromId = (id) => {
+  const match = /components\/([^/\\]+)(?:\/index(?:\.tsx?)?)?$/.exec(id.replace(/\\/g, '/'));
+  return match && componentNames.includes(match[1]) ? match[1] : null;
+};
+
+// The root index only re-exports components (see src/index.ts), so instead of
+// inlining each component's source again, its bundle imports the already-built
+// per-component bundles from their sibling dist folders.
+const componentPath = (id, format) => {
+  const name = componentNameFromId(id);
+  if (!name) return id;
+  return format === 'es' ? `../${name}/esm/index.js` : `../${name}/cjs/index.cjs`;
+};
+
+// Each entry is built independently (not as a multi-input build) so its bundle
+// is fully self-contained under its own folder, with no shared chunks at the dist root.
+const bundleConfigs = Object.entries(entries).map(([name, input]) => {
+  const outDir = name === 'index' ? 'dist' : `dist/${name}`;
+  const isIndex = name === 'index';
+
+  return {
+    input,
     output: [
       {
-        dir: 'dist',
+        dir: `${outDir}/esm`,
         format: 'es',
         sourcemap: true,
-        entryFileNames: (chunkInfo) => {
-          if (chunkInfo.name === 'index') {
-            return 'index.js';
-          }
-
-          return `${chunkInfo.name}/index.js`;
-        },
-        chunkFileNames: '[name].js'
+        entryFileNames: 'index.js',
+        ...(isIndex && { paths: (id) => componentPath(id, 'es') })
       },
       {
-        dir: 'dist',
+        dir: `${outDir}/cjs`,
         format: 'cjs',
         sourcemap: true,
         exports: 'named',
-        entryFileNames: (chunkInfo) => {
-          if (chunkInfo.name === 'index') {
-            return 'index.cjs';
-          }
-
-          return `${chunkInfo.name}/index.cjs`;
-        },
-        chunkFileNames: '[name].cjs'
+        entryFileNames: 'index.cjs',
+        ...(isIndex && { paths: (id) => componentPath(id, 'cjs') })
       }
     ],
-    external,
+    external: isIndex ? (id) => external.includes(id) || Boolean(componentNameFromId(id)) : external,
     treeshake: true,
     plugins: [
       postcss({
         sourceMap: true,
-        extract: false,
+        extract: true,
         minimize: false,
-        modules: false
+        // Keep CSS Modules' class-name-to-key mapping but skip the hash, so
+        // `.module.scss` files still produce a styles object with plain class names.
+        modules: {
+          generateScopedName: '[local]'
+        }
       }),
       esbuild({
         target: 'ES2020',
         sourceMap: true
       })
     ]
-  },
+  };
+});
+
+const config = [
+  ...bundleConfigs,
   {
     input: 'dist/index.d.ts',
     output: {
@@ -66,3 +87,4 @@ const config = [
 ];
 
 export default config;
+

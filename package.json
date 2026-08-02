@@ -3,18 +3,32 @@
   "version": "0.1.9",
   "description": "Design system component library for React applications",
   "type": "module",
-  "private": true,
-  "sideEffects": false,
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "sideEffects": ["**/*.css"],
+  "main": "./dist/subbus-ui/cjs/index.cjs",
+  "module": "./dist/subbus-ui/esm/index.js",
+  "types": "./dist/subbus-ui/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs",
-      "default": "./dist/index.js"
-    }
+      "types": "./dist/subbus-ui/index.d.ts",
+      "import": "./dist/subbus-ui/esm/index.js",
+      "require": "./dist/subbus-ui/cjs/index.cjs",
+      "default": "./dist/subbus-ui/esm/index.js"
+    },
+    "./index.css": "./dist/subbus-ui/esm/index.css",
+    "./Button": {
+      "types": "./dist/subbus-ui/Button/index.d.ts",
+      "import": "./dist/subbus-ui/Button/esm/index.js",
+      "require": "./dist/subbus-ui/Button/cjs/index.cjs",
+      "default": "./dist/subbus-ui/Button/esm/index.js"
+    },
+    "./Button.css": "./dist/subbus-ui/Button/esm/index.css",
+    "./TextLink": {
+      "types": "./dist/subbus-ui/TextLink/index.d.ts",
+      "import": "./dist/subbus-ui/TextLink/esm/index.js",
+      "require": "./dist/subbus-ui/TextLink/cjs/index.cjs",
+      "default": "./dist/subbus-ui/TextLink/esm/index.js"
+    },
+    "./TextLink.css": "./dist/subbus-ui/TextLink/esm/index.css"
   },
   "files": [
     "dist"
@@ -26,15 +40,11 @@
   "scripts": {
     "storybook": "storybook dev -p 9001",
     "build-storybook": "storybook build",
-    "build": "rm -rf dist && tsc --emitDeclarationOnly && rollup -c && node scripts/write-dist-package.mjs",
+    "build": "rm -rf dist && node scripts/generate-index.mjs && tsc --emitDeclarationOnly && rollup -c && node scripts/write-dist-package.mjs",
     "publish": "bun scripts/publish.ts",
     "dev": "storybook dev -p 9001",
     "lint": "eslint src/**/*.{ts,tsx}",
     "type-check": "tsc --noEmit"
-  },
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@babel/preset-typescript": "^7.29.7",
