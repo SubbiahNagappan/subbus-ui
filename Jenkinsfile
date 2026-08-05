@@ -70,6 +70,7 @@ pipeline {
             steps {
                 sh """
                     aws eks update-kubeconfig --name ${EKS_CLUSTER} --region ${AWS_REGION}
+                    kubectl apply -f deployment.yaml
                     kubectl set image deployment/storybook storybook=${env.IMAGE_URI}:${env.IMAGE_TAG}
                     kubectl rollout status deployment/storybook --timeout=120s
                 """
