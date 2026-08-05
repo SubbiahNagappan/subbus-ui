@@ -2,18 +2,28 @@ pipeline {
     agent any
 
     environment {
-        AWS_REGION      = 'us-east-1'
-        ECR_REPO        = 'subbus-ui-storybook'
-        EKS_CLUSTER     = 'subbus-ui-cluster'
-        ACCOUNT_ID      = sh(script: "aws sts get-caller-identity --query Account --output text", returnStdout: true).trim()
-        IMAGE_URI       = "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
-        IMAGE_TAG       = "${env.BUILD_NUMBER}-${GIT_COMMIT.take(7)}"
+        AWS_REGION  = 'us-east-1'
+        ECR_REPO    = 'subbus-ui-storybook'
+        EKS_CLUSTER = 'subbus-ui-cluster'
+        PATH        = "/usr/local/bin:${env.PATH}" // Ensures Bun, AWS CLI, and kubectl are found
     }
 
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
+            }
+        }
+
+        stage('Init Environment') {
+            steps {
+                script {
+                    // Safe execution for dynamic environment variables
+                    env.ACCOUNT_ID = sh(script: 'aws sts get-caller-identity --query Account --output text', returnStdout: true).trim()
+                    env.SHORT_COMMIT = env.GIT_COMMIT ? env.GIT_COMMIT.take(7) : 'latest'
+                    env.IMAGE_URI   = "${env.ACCOUNT_ID}.dkr.ecr.${env.AWS_REGION}.amazonaws.com/${env.ECR_REPO}"
+                    env.IMAGE_TAG   = "${env.BUILD_NUMBER}-${env.SHORT_COMMIT}"
+                }
             }
         }
 
@@ -38,7 +48,7 @@ pipeline {
 
         stage('Docker build') {
             steps {
-                sh "docker build -t ${IMAGE_URI}:${IMAGE_TAG} -t ${IMAGE_URI}:latest ."
+                sh "docker build -t ${env.IMAGE_URI}:${env.IMAGE_TAG} -t ${env.IMAGE_URI}:latest ."
             }
         }
 
@@ -46,9 +56,9 @@ pipeline {
             steps {
                 sh """
                     aws ecr get-login-password --region ${AWS_REGION} | \
-                        docker login --username AWS --password-stdin ${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
-                    docker push ${IMAGE_URI}:${IMAGE_TAG}
-                    docker push ${IMAGE_URI}:latest
+                        docker login --username AWS --password-stdin ${env.ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+                    docker push ${env.IMAGE_URI}:${env.IMAGE_TAG}
+                    docker push ${env.IMAGE_URI}:latest
                 """
             }
         }
@@ -57,7 +67,7 @@ pipeline {
             steps {
                 sh """
                     aws eks update-kubeconfig --name ${EKS_CLUSTER} --region ${AWS_REGION}
-                    kubectl set image deployment/storybook storybook=${IMAGE_URI}:${IMAGE_TAG} --record
+                    kubectl set image deployment/storybook storybook=${env.IMAGE_URI}:${env.IMAGE_TAG}
                     kubectl rollout status deployment/storybook --timeout=120s
                 """
             }
@@ -66,7 +76,7 @@ pipeline {
 
     post {
         success {
-            echo "✅ Deployed ${IMAGE_URI}:${IMAGE_TAG} to EKS cluster ${EKS_CLUSTER}"
+            echo "✅ Deployed ${env.IMAGE_URI}:${env.IMAGE_TAG} to EKS cluster ${EKS_CLUSTER}"
         }
         failure {
             echo "❌ Pipeline failed — check the stage logs above."
