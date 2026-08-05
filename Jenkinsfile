@@ -29,7 +29,10 @@ pipeline {
 
         stage('Install deps') {
             steps {
-                sh 'bun install --frozen-lockfile'
+                sh '''
+                    export PATH=/usr/local/bin:$PATH
+                    bun install --frozen-lockfile
+                '''
             }
         }
 
