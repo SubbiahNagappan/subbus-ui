@@ -1,0 +1,19 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: subbus-ui-cluster
+  region: us-east-1     # change to match your AWS_REGION
+  version: "1.31"
+
+# Small, cheap node group — 2 x t3.small is enough for a static Storybook site.
+# Bump instanceType/desiredCapacity later if you run more workloads on this cluster.
+nodeGroups:
+  - name: ng-default
+    instanceType: t3.small
+    desiredCapacity: 2
+    minSize: 1
+    maxSize: 3
+    volumeSize: 20
+    ssh:
+      allow: false
