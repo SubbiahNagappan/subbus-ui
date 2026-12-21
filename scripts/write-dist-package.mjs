@@ -47,6 +47,7 @@ const packageJson = {
       default: './esm/index.js'
     },
     './index.css': './esm/index.css',
+    './fonts.css': './fonts.css',
     ...componentExports
   },
   publishConfig,
@@ -65,6 +66,12 @@ cpSync(join(distRoot, 'index.d.ts'), join(packageDir, 'index.d.ts'));
 if (existsSync(join(distRoot, 'index.d.ts.map'))) {
   cpSync(join(distRoot, 'index.d.ts.map'), join(packageDir, 'index.d.ts.map'));
 }
+
+// Fonts: @font-face stylesheet plus the woff2 files and their licenses, laid out
+// as in src/styles so the relative url()s in fonts.css still resolve.
+const stylesDir = join(root, 'src', 'styles');
+cpSync(join(stylesDir, 'fonts.css'), join(packageDir, 'fonts.css'));
+cpSync(join(stylesDir, 'fonts'), join(packageDir, 'fonts'), { recursive: true });
 
 // Per-component: esm/cjs bundles plus raw declaration files, all nested under the component's own folder.
 const componentDeclDir = join(distRoot, 'components');

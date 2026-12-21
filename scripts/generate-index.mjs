@@ -7,11 +7,12 @@ const srcIndexPath = join(root, 'src', 'index.ts');
 const componentNames = getComponentNames(join(root, 'src', 'components'));
 
 const lines = [
+  "import './styles/tokens.css';",
+  '',
   '// Components',
-  ...componentNames.flatMap((componentName) => [
-    `export { ${componentName} } from './components/${componentName}';`,
-    `export type { ${componentName}Props } from './components/${componentName}';`
-  ])
+  // `export *` so a component folder can also expose companions (e.g. GridItem)
+  // and shared types alongside <Name> and <Name>Props.
+  ...componentNames.map((componentName) => `export * from './components/${componentName}';`)
 ];
 
 writeFileSync(srcIndexPath, `${lines.join('\n')}\n`);

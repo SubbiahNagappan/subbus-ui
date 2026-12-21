@@ -7,7 +7,11 @@ const external = ['react', 'react-dom', 'react/jsx-runtime'];
 const entries = {
   index: 'src/index.ts',
   Button: 'src/components/Button/index.ts',
-  TextLink: 'src/components/TextLink/index.ts'
+  Carousel: 'src/components/Carousel/index.ts',
+  Grid: 'src/components/Grid/index.ts',
+  Modal: 'src/components/Modal/index.ts',
+  TextLink: 'src/components/TextLink/index.ts',
+  TileContainer: 'src/components/TileContainer/index.ts'
 };
 
 const componentNames = Object.keys(entries).filter((name) => name !== 'index');
@@ -82,7 +86,16 @@ const config = [
       file: 'dist/index.d.ts',
       format: 'es'
     },
-    plugins: [dts()]
+    plugins: [
+      // tsc keeps side-effect CSS imports (e.g. './styles/tokens.css') in the
+      // .d.ts output; drop them so the bundled declaration has no CSS references.
+      {
+        name: 'drop-css-imports',
+        resolveId: (id) => (id.endsWith('.css') ? '\0empty-css' : null),
+        load: (id) => (id === '\0empty-css' ? 'export {};' : null)
+      },
+      dts()
+    ]
   }
 ];
 

@@ -1,13 +1,15 @@
+@use '../../styles/tokens';
+
 .link {
-  color: #2563eb;
+  color: var(--color-link);
   text-decoration: underline;
-  font-weight: 500;
-  font-family: inherit;
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-sans);
   cursor: pointer;
 }
 
 .linkDisabled {
-  color: #9ca3af;
+  color: var(--color-text-disabled);
   text-decoration: none;
   cursor: not-allowed;
 }

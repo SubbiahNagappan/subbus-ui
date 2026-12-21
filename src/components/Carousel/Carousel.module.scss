@@ -1,0 +1,126 @@
+@use '../../styles/tokens';
+
+// Root: one grid cell that stacks the track and both buttons, so the buttons
+// sit over the track's edges without absolute positioning.
+.carousel {
+  display: grid;
+  grid-template-areas: 'carousel';
+  align-items: center;
+  min-width: 0;
+}
+
+.carouselTrack {
+  grid-area: carousel;
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: var(--carousel-gap);
+  overflow-x: hidden;
+  min-width: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: var(--space-1);
+  }
+}
+
+.carouselScrollable {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+.carouselTile {
+  scroll-snap-align: start;
+}
+
+// Tile widths. `layout` tiles always fit fully; peek reserves the rest.
+// Ends show the full peek on one side; between them, scroll-padding
+// (the leading tile's snap offset) splits it across both sides.
+
+.carouselPeekNone {
+  grid-auto-columns: calc(
+    (100% - (var(--carousel-layout) - 1) * var(--carousel-gap)) / var(--carousel-layout)
+  );
+}
+
+// min: 24px of the next tile at an end; about 12px a side in between.
+.carouselPeekMin {
+  grid-auto-columns: calc(
+    (100% - var(--carousel-layout) * var(--carousel-gap) - var(--space-6)) / var(--carousel-layout)
+  );
+  scroll-padding-inline: calc((var(--space-6) + var(--carousel-gap)) / 2);
+}
+
+// max: 50% of the next tile at an end; about 25% a side in between.
+.carouselPeekMax {
+  --carousel-tile: calc(
+    (100% - var(--carousel-layout) * var(--carousel-gap)) / (var(--carousel-layout) + 0.5)
+  );
+  grid-auto-columns: var(--carousel-tile);
+  scroll-padding-inline: calc((var(--carousel-tile) * 0.5 + var(--carousel-gap)) / 2);
+}
+
+.carouselButton {
+  grid-area: carousel;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  margin: 0 var(--space-2);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--color-text) 20%, transparent);
+  cursor: pointer;
+  // Hidden until the carousel is hovered or holds keyboard focus.
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    background: var(--color-accent-subtle);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.carousel:hover .carouselButton,
+.carousel:focus-within .carouselButton,
+.carouselNavAlways .carouselButton {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.carouselButtonPrev {
+  justify-self: start;
+}
+
+.carouselButtonNext {
+  justify-self: end;
+}
+
+.carouselIcon {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carouselButton {
+    transition: none;
+  }
+}

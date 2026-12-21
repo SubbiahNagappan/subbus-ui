@@ -1,52 +1,55 @@
+@use '../../styles/tokens';
+
 .button {
   border: none;
-  border-radius: 4px;
+  border-radius: var(--space-1);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   transition: all 0.3s ease;
-  font-family: inherit;
+  font-family: var(--font-family-sans);
+  line-height: var(--line-height-tight);
 }
 
 .buttonPrimary {
-  background-color: #007bff;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 
   &:hover:not(:disabled) {
-    background-color: #0056b3;
+    background-color: var(--color-primary-hover);
   }
 }
 
 .buttonSecondary {
-  background-color: #6c757d;
-  color: white;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
 
   &:hover:not(:disabled) {
-    background-color: #545b62;
+    background-color: var(--color-accent-hover);
   }
 }
 
 .buttonDanger {
-  background-color: #dc3545;
-  color: white;
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
 
   &:hover:not(:disabled) {
-    background-color: #c82333;
+    background-color: var(--color-danger-hover);
   }
 }
 
 .buttonSmall {
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
 }
 
 .buttonMedium {
-  padding: 10px 16px;
-  font-size: 14px;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
 }
 
 .buttonLarge {
-  padding: 14px 24px;
-  font-size: 16px;
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--font-size-md);
 }
 
 .buttonDisabled {

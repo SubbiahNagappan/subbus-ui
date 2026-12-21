@@ -1,0 +1,38 @@
+@use '../../styles/tokens';
+@use '../../styles/breakpoints' as *;
+
+// TileContainer writes one custom property per breakpoint inline
+// (`--tile-pad-x-base`, `--tile-pad-x-md`, ...); each media query reads its own.
+@mixin from-vars($bp) {
+  .tileContainer {
+    padding: var(--tile-pad-y-#{$bp}) var(--tile-pad-x-#{$bp});
+    height: var(--tile-height-#{$bp});
+    aspect-ratio: var(--tile-ratio-#{$bp});
+  }
+}
+
+.tileContainer {
+  display: grid;
+  align-content: start;
+  box-sizing: border-box;
+  min-width: 0;
+  border-width: var(--tile-border-width, 1px);
+  border-style: var(--tile-border-style, solid);
+  border-color: var(--tile-border-color, var(--color-border));
+  border-radius: var(--tile-radius);
+  color: var(--color-text);
+  overflow: var(--tile-overflow);
+  background: var(--tile-background, var(--color-surface));
+}
+
+.tileContainerNoBorder {
+  border: none;
+}
+
+@include from-vars(base);
+
+@each $bp, $min in $breakpoints {
+  @media (min-width: $min) {
+    @include from-vars($bp);
+  }
+}

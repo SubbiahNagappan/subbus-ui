@@ -1,0 +1,9 @@
+// Mobile-first min-width breakpoints, shared by layout components.
+// Keep in sync with BREAKPOINTS in src/components/Grid/responsive.ts.
+// This partial only defines Sass values and emits no CSS.
+$breakpoints: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);

@@ -1,0 +1,7 @@
+/* Story canvas defaults: render story text in the library's sans family. */
+body {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+}

@@ -1,0 +1,37 @@
+@use '../../styles/tokens';
+@use '../../styles/breakpoints' as *;
+
+// Grid and GridItem write one custom property per breakpoint inline
+// (`--grid-cols-base`, `--grid-cols-md`, ...); each media query reads its own.
+@mixin from-vars($bp) {
+  .grid {
+    grid-template-columns: var(--grid-cols-#{$bp});
+    row-gap: var(--grid-row-gap-#{$bp});
+    column-gap: var(--grid-col-gap-#{$bp});
+  }
+
+  .gridItem {
+    grid-column: var(--grid-item-col-#{$bp});
+    grid-row: var(--grid-item-row-#{$bp});
+  }
+}
+
+.grid {
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.gridItem {
+  box-sizing: border-box;
+  // Lets content such as long words or nested grids shrink inside its track.
+  min-width: 0;
+}
+
+@include from-vars(base);
+
+@each $bp, $min in $breakpoints {
+  @media (min-width: $min) {
+    @include from-vars($bp);
+  }
+}

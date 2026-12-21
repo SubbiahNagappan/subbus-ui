@@ -17,6 +17,7 @@
       "default": "./dist/subbus-ui/esm/index.js"
     },
     "./index.css": "./dist/subbus-ui/esm/index.css",
+    "./fonts.css": "./dist/subbus-ui/fonts.css",
     "./Button": {
       "types": "./dist/subbus-ui/Button/index.d.ts",
       "import": "./dist/subbus-ui/Button/esm/index.js",
@@ -24,13 +25,41 @@
       "default": "./dist/subbus-ui/Button/esm/index.js"
     },
     "./Button.css": "./dist/subbus-ui/Button/esm/index.css",
+    "./Carousel": {
+      "types": "./dist/subbus-ui/Carousel/index.d.ts",
+      "import": "./dist/subbus-ui/Carousel/esm/index.js",
+      "require": "./dist/subbus-ui/Carousel/cjs/index.cjs",
+      "default": "./dist/subbus-ui/Carousel/esm/index.js"
+    },
+    "./Carousel.css": "./dist/subbus-ui/Carousel/esm/index.css",
+    "./Grid": {
+      "types": "./dist/subbus-ui/Grid/index.d.ts",
+      "import": "./dist/subbus-ui/Grid/esm/index.js",
+      "require": "./dist/subbus-ui/Grid/cjs/index.cjs",
+      "default": "./dist/subbus-ui/Grid/esm/index.js"
+    },
+    "./Grid.css": "./dist/subbus-ui/Grid/esm/index.css",
+    "./Modal": {
+      "types": "./dist/subbus-ui/Modal/index.d.ts",
+      "import": "./dist/subbus-ui/Modal/esm/index.js",
+      "require": "./dist/subbus-ui/Modal/cjs/index.cjs",
+      "default": "./dist/subbus-ui/Modal/esm/index.js"
+    },
+    "./Modal.css": "./dist/subbus-ui/Modal/esm/index.css",
     "./TextLink": {
       "types": "./dist/subbus-ui/TextLink/index.d.ts",
       "import": "./dist/subbus-ui/TextLink/esm/index.js",
       "require": "./dist/subbus-ui/TextLink/cjs/index.cjs",
       "default": "./dist/subbus-ui/TextLink/esm/index.js"
     },
-    "./TextLink.css": "./dist/subbus-ui/TextLink/esm/index.css"
+    "./TextLink.css": "./dist/subbus-ui/TextLink/esm/index.css",
+    "./TileContainer": {
+      "types": "./dist/subbus-ui/TileContainer/index.d.ts",
+      "import": "./dist/subbus-ui/TileContainer/esm/index.js",
+      "require": "./dist/subbus-ui/TileContainer/cjs/index.cjs",
+      "default": "./dist/subbus-ui/TileContainer/esm/index.js"
+    },
+    "./TileContainer.css": "./dist/subbus-ui/TileContainer/esm/index.css"
   },
   "files": [
     "dist"
